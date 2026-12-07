@@ -22,7 +22,8 @@ jobs:
       - name: Build Lean 4 formalisation with Mathlib cache
         uses: leanprover/lean-action@v1
         with:
-          lean-project-root: lean4
+          lake-package-directory: lean4
+          use-mathlib-cache: true
           build: true
           test: false
           lint: false
