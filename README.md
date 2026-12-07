@@ -30,7 +30,7 @@ The kernel verifier [simulations/verify_lean4_kernel.py](simulations/verify_lean
 
 ## Citation
 
-If you use this formalisation or verification suite, please cite [CITATION.cff](CITATION.cff) (and Zenodo metadata in `.zenodo.json`), acknowledging derivation from `collatz-ccchallenge` (`Tao2022`) and `collatz-lean4-verified` (see [references.md](references.md)).
+If you use this formalisation or verification suite, please cite [CITATION.cff](CITATION.cff) (Concept DOI `10.5281/zenodo.24926983`, `v1.0.0` Version DOI `10.5281/zenodo.24926984`, key `tao2022-remark116-natural-density` in [references.md](references.md)), acknowledging derivation from `collatz-ccchallenge` (`Tao2022`, Concept DOI `10.5281/zenodo.24682230`) and `collatz-lean4-verified` (DOI `10.5281/zenodo.24649155`).
 
 ## Licence & Attribution
 
