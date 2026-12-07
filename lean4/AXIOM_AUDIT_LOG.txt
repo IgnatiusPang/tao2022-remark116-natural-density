@@ -1,0 +1,157 @@
+@CollatzAnalytic.tao_lemma_2_2_tail : ∀ {d : ℕ},
+  1 ≤ d →
+    ∀ {p : (Fin d → ℤ) → ℝ} {c₀ C₀ : ℝ},
+      CollatzAnalytic.IsDiscretePMF d p →
+        CollatzAnalytic.HasExpTail p c₀ C₀ →
+          ∃ c₁ C₁,
+            0 < c₁ ∧
+              0 < C₁ ∧
+                ∀ (n : ℕ) (lam : ℝ),
+                  0 ≤ lam →
+                    (∑' (L : Fin d → ℤ),
+                        if lam ≤ CollatzAnalytic.vecL2Norm fun i => ↑(L i) - ↑n * CollatzAnalytic.pmfMean p i then
+                          CollatzAnalytic.pmfConv p n L
+                        else 0) ≤
+                      C₁ * CollatzAnalytic.taoG n (c₁ * lam)
+'CollatzAnalytic.tao_lemma_2_2_tail' depends on axioms: [propext, Classical.choice, Quot.sound]
+@CollatzAnalytic.tao_lemma_2_2_pointwise : ∀ {d : ℕ},
+  1 ≤ d →
+    ∀ {p : (Fin d → ℤ) → ℝ} {c₀ C₀ : ℝ},
+      CollatzAnalytic.IsDiscretePMF d p →
+        CollatzAnalytic.HasExpTail p c₀ C₀ →
+          CollatzAnalytic.IsNonDegenerate p →
+            ∃ c₁ C₁,
+              0 < c₁ ∧
+                0 < C₁ ∧
+                  ∀ (n : ℕ) (L : Fin d → ℤ),
+                    CollatzAnalytic.pmfConv p n L ≤
+                      C₁ * max (↑n) 1 ^ (-↑d / 2) *
+                        CollatzAnalytic.taoG n
+                          (c₁ * CollatzAnalytic.vecL2Norm fun i => ↑(L i) - ↑n * CollatzAnalytic.pmfMean p i)
+'CollatzAnalytic.tao_lemma_2_2_pointwise' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzAnalytic.tao_proposition_1_17 : CollatzAnalytic.AllLevelFourierDecay
+'CollatzAnalytic.tao_proposition_1_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzAnalytic.tao_twisted_proposition_1_17 : CollatzAnalytic.AllLevelTwistedFourierDecay
+'CollatzAnalytic.tao_twisted_proposition_1_17' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzAnalytic.syracIterDist_fine_scale_osc_decay : ∀ (A : ℕ),
+  ∃ C,
+    0 < C ∧
+      ∀ (k₀ k₁ m : ℕ),
+        1 ≤ k₀ →
+          ∀ (hk01 : k₀ ≤ k₁),
+            k₁ ≤ m →
+              have this := ⋯;
+              have this_1 := ⋯;
+              ∑ w,
+                  |CollatzAnalytic.syracIterDist m k₁ w -
+                      1 / 3 ^ (k₁ - k₀) *
+                        CollatzAnalytic.syracIterDist m k₀ ((CollatzAnalytic.projMod3Pow k₁ k₀ hk01) w)| ≤
+                C * ↑k₀ ^ (-↑A)
+'CollatzAnalytic.syracIterDist_fine_scale_osc_decay' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.syracuse_first_passage_stabilization : CollatzSynthesis.SyracuseFirstPassageStabilization
+'CollatzSynthesis.syracuse_first_passage_stabilization' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.tao_almost_bounded_orbits : CollatzSynthesis.TaoAlmostBoundedOrbits
+'CollatzSynthesis.tao_almost_bounded_orbits' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.tao_theorem_1_3_harmonic : ∀ (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop →
+    Filter.Tendsto
+      (fun N => ↑(CollatzSynthesis.logWeight (fun n => ¬↑(CollatzSynthesis.collatzMin n) < f n) N) / ↑(harmonic N))
+      Filter.atTop (nhds 0)
+'CollatzSynthesis.tao_theorem_1_3_harmonic' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.Tier3BClosure.syracIterDist_kl_regularity : ∃ C_KL,
+  0 ≤ C_KL ∧ ∀ (s : ℕ), 1 ≤ s → CollatzSynthesis.Tier3BClosure.syrUniformKL s (CollatzAnalytic.syracIterDist s s) ≤ C_KL
+'CollatzSynthesis.Tier3BClosure.syracIterDist_kl_regularity' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_twisted_liftDiffC_l1_inv_sq_decay : ∃ C_step,
+  0 < C_step ∧
+    ∀ (θ : ℝ) (j : ℕ),
+      ∑ w,
+          ‖CollatzSynthesis.Tier3BClosure.syrTwistedDist (j + 1) θ w -
+              1 / 3 * CollatzSynthesis.Tier3BClosure.twistedStepChar θ *
+                CollatzSynthesis.Tier3BClosure.syrTwistedDist j θ ((CollatzAnalytic.projMod3Pow (j + 1) j ⋯) w)‖ ≤
+        C_step / ↑(j + 1) ^ 2
+'CollatzSynthesis.Tier3BClosure.unconditional_twisted_liftDiffC_l1_inv_sq_decay' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_track_3_1_weighted_dft_collision_bound : ∃ C₃,
+  0 < C₃ ∧
+    ∀ (s : ℕ),
+      1 ≤ s →
+        have M := 3 * s + 1;
+        have F := CollatzSynthesis.Tier3BClosure.canonicalDriftSlice s;
+        have p := CollatzSynthesis.Tier3BClosure.boundedJointLaw s M;
+        have M_F := ∑ a ∈ F, CollatzSynthesis.Tier3BClosure.syrSliceQ s F p a;
+        (∑ w,
+            if CollatzSynthesis.Tier3BClosure.syrSlicePi s F p w = 0 then 0
+            else
+              (1 / ↑M *
+                  ∑ r ∈ Finset.range M,
+                    ‖CollatzSynthesis.Tier3BClosure.sliceDFT M (fun a => if a ∈ F then p a w else 0) r‖ ^ 2) /
+                CollatzSynthesis.Tier3BClosure.syrSlicePi s F p w) ≤
+          C₃ * M_F / √↑s
+'CollatzSynthesis.Tier3BClosure.unconditional_track_3_1_weighted_dft_collision_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_modular_slice_orlicz_bound : ∃ C_Orlicz,
+  0 < C_Orlicz ∧
+    ∀ (s : ℕ),
+      1 ≤ s →
+        have F := CollatzSynthesis.Tier3BClosure.canonicalDriftSlice s;
+        have p := CollatzSynthesis.Tier3BClosure.boundedJointLaw s (3 * s + 1);
+        ∑ a ∈ F,
+            CollatzSynthesis.Tier3BClosure.syrSliceQ s F p a *
+              (1 / 3 ^ s *
+                ∑ w,
+                  CollatzSynthesis.Tier3BClosure.orliczPsi (CollatzSynthesis.Tier3BClosure.modularSliceDensity s a w)) ≤
+          C_Orlicz
+'CollatzSynthesis.Tier3BClosure.unconditional_modular_slice_orlicz_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.drift_weight_sum_uniform_bound : ∀ (K y : ℕ),
+  2000 ≤ K →
+    ∑ s ∈ CollatzSynthesis.Tier3BClosure.preExhaustionWindow K,
+        ∑ a ∈ CollatzSynthesis.Tier3BClosure.canonicalDriftSlice s, CollatzSynthesis.Tier3BClosure.driftWeight K s a y ≤
+      30000
+'CollatzSynthesis.Tier3BClosure.drift_weight_sum_uniform_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_green_uniform_integrability : ∀ (ε : ℝ),
+  0 < ε →
+    ∃ M,
+      0 < M ∧
+        ∃ K₁,
+          ∀ K ≥ K₁,
+            CollatzSynthesis.Tier3BClosure.syrGreenUITail K (2 ^ (K + 1) - 1)
+                (CollatzSynthesis.Tier3BClosure.preExhaustionGoodSeeds K)
+                (CollatzSynthesis.Tier3BClosure.preExhaustionWindow K) M ≤
+              ε
+'CollatzSynthesis.Tier3BClosure.unconditional_green_uniform_integrability' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.unconditional_collatz_exceptional_nat_density_zero : ∀ (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop →
+    CollatzSynthesis.HasNatDensityZero fun n => ¬↑(CollatzSynthesis.collatzMin n) < f n
+'CollatzSynthesis.unconditional_collatz_exceptional_nat_density_zero' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.unconditional_collatz_natural_density_one : ∀ (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop →
+    CollatzSynthesis.HasNatDensityOne fun n => ↑(CollatzSynthesis.collatzMin n) < f n
+'CollatzSynthesis.unconditional_collatz_natural_density_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.syrOrbitMin_eq_collatzMin : ∀ (n : ℕ),
+  1 ≤ n → n % 2 = 1 → CollatzSynthesis.syrOrbitMin n = CollatzSynthesis.collatzMin n
+'CollatzSynthesis.syrOrbitMin_eq_collatzMin' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.unconditional_syracuse_odd_natural_density_one : ∀ (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop →
+    Filter.Tendsto (CollatzSynthesis.oddRelativeNatDensity fun n => ↑(CollatzSynthesis.syrOrbitMin n) < f n)
+      Filter.atTop (nhds 1)
+'CollatzSynthesis.unconditional_syracuse_odd_natural_density_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one : ∀ (f : ℕ → ℝ),
+  Filter.Tendsto f Filter.atTop Filter.atTop →
+    (CollatzSynthesis.HasNatDensityOne fun n => ↑(CollatzSynthesis.collatzMin n) < f n) ∧
+      Filter.Tendsto (CollatzSynthesis.oddRelativeNatDensity fun n => ↑(CollatzSynthesis.syrOrbitMin n) < f n)
+        Filter.atTop (nhds 1)
+'CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

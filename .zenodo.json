@@ -1,0 +1,45 @@
+{
+  "title": "Unconditional Natural-Density-One Upgrade of Tao (2022) Remark 1.16 via Twisted 3-Adic Fourier Decay and Orlicz-Tauberian Shell Uniform Integrability: A Self-Contained Lean 4 Formalisation",
+  "upload_type": "software",
+  "description": "<p><strong>tao2022-remark116-natural-density</strong> is a minimal, self-contained, Mathlib-only (<code>leanprover/lean4:v4.36.0</code>, Mathlib <code>v4.36.0</code>) Lean 4 formalisation proving the unconditional natural-density-<code>1</code> upgrade posed in Remark 1.16 of Terence Tao, <em>Almost all orbits of the Collatz map attain almost bounded values</em> (<em>Forum of Mathematics, Pi</em> <strong>10</strong>, 2022, e12). Isolated across <code>66</code> modular files (<code>65</code> library modules each strictly below <code>800</code> lines, plus <code>KernelVerification.lean</code>), the package audits <code>19</code> milestone theorems with zero <code>sorryAx</code>, zero <code>Lean.ofReduceBool</code>, and standard Lean axioms <code>[propext, Classical.choice, Quot.sound]</code>, proving <code>CollatzSynthesis.unconditional_collatz_natural_density_one</code>, the odd-integer Syracuse corollary <code>CollatzSynthesis.unconditional_syracuse_odd_natural_density_one</code> (via <code>syrOrbitMin_eq_collatzMin</code>), and <code>CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one</code> via Chernoff local limit bounds, all-level untwisted and twisted 3-adic renewal decay, Syracuse first-passage stabilisation, harmonic logarithmic density, KL regularity, Track 3.1 weighted DFT collision decay, <code>L log L</code> Orlicz shell uniform integrability, and dyadic-shell Tauberian bridging. This formalisation resolves the natural-density-<code>1</code> question of Tao (2022) Remark 1.16 and does not claim a proof of the full Collatz conjecture.</p><p><strong>AI-Assistance Disclosure:</strong> Developed with AI assistance (Claude Opus 4.6 and Gemini via Antigravity IDE) and machine-checked end-to-end by the Lean <code>v4.36.0</code> kernel. Licensed under Apache-2.0.</p>",
+  "creators": [
+    {
+      "name": "Pang, Ignatius",
+      "affiliation": "Australian Proteome Analysis Facility (APAF), Macquarie University, Sydney, Australia",
+      "orcid": "0000-0001-9703-5741"
+    }
+  ],
+  "keywords": [
+    "Lean 4",
+    "Mathlib",
+    "formal verification",
+    "Collatz conjecture",
+    "Syracuse map",
+    "natural density",
+    "Tao 2022",
+    "3-adic Fourier analysis",
+    "Orlicz space",
+    "Tauberian theorems",
+    "number theory"
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "version": "v1.0.0",
+  "related_identifiers": [
+    {
+      "identifier": "10.1017/fmp.2022.8",
+      "relation": "isSupplementTo",
+      "resource_type": "publication-article"
+    },
+    {
+      "identifier": "10.5281/zenodo.24682230",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    },
+    {
+      "identifier": "10.5281/zenodo.24649154",
+      "relation": "isDerivedFrom",
+      "resource_type": "software"
+    }
+  ]
+}

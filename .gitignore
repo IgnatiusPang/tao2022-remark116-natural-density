@@ -1,0 +1,14 @@
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# Lean 4 build & distribution artifacts
+.lake/
+build/
+dist/
+
+# macOS / OS / IDE
+.DS_Store
+*.code-workspace
