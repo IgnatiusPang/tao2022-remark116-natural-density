@@ -1,0 +1,33 @@
+name: Lean Action CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-audit:
+    name: Build & Kernel Axiom Audit (Lean 4 v4.36.0)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Lean 4 formalisation with Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lean-project-root: lean4
+          build: true
+          test: false
+          lint: false
+
+      - name: Run kernel & axiom audit (19/19 declarations, zero sorryAx, zero ofReduceBool)
+        run: |
+          set -euo pipefail
+          python3 simulations/verify_lean4_kernel.py --rebuild
