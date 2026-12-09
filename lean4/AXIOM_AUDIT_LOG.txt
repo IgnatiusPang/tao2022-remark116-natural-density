@@ -155,3 +155,101 @@ CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one : ∀ (f : �
 'CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
+CollatzAnalytic.tao_twisted_proposition_1_17_double_exp : CollatzAnalytic.DoubleExpTwistedFourierDecay
+'CollatzAnalytic.tao_twisted_proposition_1_17_double_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.Tier3BClosure.stationary_l2_poly_bound : ∃ C_2,
+  0 < C_2 ∧ ∀ (s : ℕ), 1 ≤ s → 1 / 3 ^ s * ∑ w, (3 ^ s * CollatzAnalytic.syracIterDist s s w) ^ 2 ≤ C_2 * ↑(s + 1) ^ 5
+'CollatzSynthesis.Tier3BClosure.stationary_l2_poly_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_full_dyadic_shell_transfer_bound : ∀ (p : ℝ),
+  1 < p →
+    p < 2 →
+      have γ := (2 - p) / (128 * p ^ 2);
+      ∃ K₀,
+        2000 ≤ K₀ ∧
+          ∃ C_p,
+            0 < C_p ∧
+              ∃ C_tail,
+                0 < C_tail ∧
+                  (∀ (g : ℕ → ℝ),
+                      Monotone g →
+                        ∀ (K v : ℕ),
+                          1 ≤ v →
+                            K₀ + v ≤ K →
+                              ∀ (δ : ℝ),
+                                0 < δ →
+                                  (∀ a < v,
+                                      ↑(CollatzSynthesis.logWeight (fun n => ¬↑(CollatzSynthesis.collatzMin n) < g n)
+                                              (2 ^ (K - a + 1) - 1)) /
+                                          ↑(harmonic (2 ^ (K - a + 1) - 1)) ≤
+                                        δ) →
+                                    CollatzSynthesis.Tier3BClosure.dyadicShellDensityPred
+                                        (fun n => ¬↑(CollatzSynthesis.collatzMin n) < g n) K ≤
+                                      2 *
+                                          (↑K ^ 2 / 2 ^ ((K - v) / 2000) + C_p * δ ^ (1 - 1 / p) +
+                                            C_tail * ↑(K - v) ^ (-γ)) +
+                                        2 / 2 ^ v) ∧
+                    ∀ (f : ℕ → ℝ) (K v : ℕ),
+                      1 ≤ v →
+                        K₀ + v ≤ K →
+                          ∀ (δ : ℝ),
+                            0 < δ →
+                              (∀ a < v,
+                                  ↑(CollatzSynthesis.logWeight
+                                          (fun n =>
+                                            ¬↑(CollatzSynthesis.collatzMin n) <
+                                                CollatzSynthesis.Tier3BClosure.monoNatEnvelope f n)
+                                          (2 ^ (K - a + 1) - 1)) /
+                                      ↑(harmonic (2 ^ (K - a + 1) - 1)) ≤
+                                    δ) →
+                                CollatzSynthesis.Tier3BClosure.dyadicShellDensityPred
+                                    (fun n => ¬↑(CollatzSynthesis.collatzMin n) < f n) K ≤
+                                  2 *
+                                      (↑K ^ 2 / 2 ^ ((K - v) / 2000) + C_p * δ ^ (1 - 1 / p) +
+                                        C_tail * ↑(K - v) ^ (-γ)) +
+                                    2 / 2 ^ v
+'CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_full_dyadic_shell_transfer_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound : ∀ (p : ℝ),
+  1 < p →
+    p < 2 →
+      ∃ C_p,
+        0 < C_p ∧
+          ∀ (f : ℕ → ℝ) (δ ε : ℝ),
+            0 < δ →
+              0 < ε →
+                (∀ᶠ (N : ℕ) in Filter.atTop,
+                    ↑(CollatzSynthesis.logWeight
+                            (fun n =>
+                              ¬↑(CollatzSynthesis.collatzMin n) < CollatzSynthesis.Tier3BClosure.monoNatEnvelope f n)
+                            N) /
+                        ↑(harmonic N) ≤
+                      δ) →
+                  ∀ᶠ (K : ℕ) in Filter.atTop,
+                    CollatzSynthesis.Tier3BClosure.dyadicShellDensityPred
+                        (fun n => ¬↑(CollatzSynthesis.collatzMin n) < f n) K ≤
+                      2 * C_p * δ ^ (1 - 1 / p) + ε
+'CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound : ∃ C_0 C_1,
+  0 < C_0 ∧
+    0 < C_1 ∧
+      ∀ (f : ℕ → ℝ) (δ ε : ℝ),
+        0 < δ →
+          δ ≤ 1 →
+            0 < ε →
+              (∀ᶠ (N : ℕ) in Filter.atTop,
+                  ↑(CollatzSynthesis.logWeight
+                          (fun n =>
+                            ¬↑(CollatzSynthesis.collatzMin n) < CollatzSynthesis.Tier3BClosure.monoNatEnvelope f n)
+                          N) /
+                      ↑(harmonic N) ≤
+                    δ) →
+                ∀ᶠ (K : ℕ) in Filter.atTop,
+                  CollatzSynthesis.Tier3BClosure.dyadicShellDensityPred
+                      (fun n => ¬↑(CollatzSynthesis.collatzMin n) < f n) K ≤
+                    C_0 * δ ^ (1 / 2) * Real.exp (C_1 * Real.log (2 + δ⁻¹) / Real.log (2 + Real.log (2 + δ⁻¹))) + ε
+'CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

@@ -1,10 +1,10 @@
 """End-to-End Lean 4 Kernel Compiler & Axiom Auditor (`tao2022-remark116-natural-density`).
 
 Verifies with zero ambiguity using the Lean 4 (`v4.36.0`) kernel (loop-free AST):
-1. Checks exact disk parity across all 66 `.lean` targets (65 library modules +
+1. Checks exact disk parity across all 75 `.lean` targets (74 library modules +
    `KernelVerification.lean`) and compiles them via `lake build` + `lake env lean`
    when `--rebuild` is passed (or audits `lean4/AXIOM_AUDIT_LOG.txt`).
-2. Asserts that all 19 principal declarations are kernel-verified and depend strictly on
+2. Asserts that all 24 principal declarations are kernel-verified and depend strictly on
    subsets of `{propext, Classical.choice, Quot.sound}`; zero `sorryAx`, zero
    `Lean.ofReduceBool` (`native_decide`), and zero unverified axioms.
 """
@@ -84,6 +84,15 @@ PAPER_TARGETS = (
     "CollatzSynthesis/PreExhaustionOrliczBridge.lean",
     "CollatzSynthesis/OrliczTauberianBridge.lean",
     "CollatzSynthesis/UnconditionalNaturalDensityOne.lean",
+    "CollatzSynthesis/CriticalLpHelpers.lean",
+    "CollatzSynthesis/StationaryL2PolyBound.lean",
+    "CollatzSynthesis/SuperOrliczStepDecay.lean",
+    "CollatzSynthesis/DoubleExpStationaryLp.lean",
+    "CollatzSynthesis/TwistedMultiscaleDiffL1.lean",
+    "CollatzSynthesis/TwistedDifferenceLpEnvelope.lean",
+    "CollatzSynthesis/NegBinGaussianWindow.lean",
+    "CollatzSynthesis/SharpCriticalLpTransfer.lean",
+    "CollatzSynthesis/CriticalL2SubpolyEndpoint.lean",
     "KernelVerification.lean",
 )
 
@@ -144,7 +153,7 @@ def compile_fresh(lean4_dir: pathlib.Path) -> str:
     return kv_out
 
 
-def audit_axiom_log(log_txt: str, expected_count: int = 19) -> None:
+def audit_axiom_log(log_txt: str, expected_count: int = 24) -> None:
     assert "sorryAx" not in log_txt, "CRITICAL: sorryAx detected in kernel axiom log!"
     assert "ofReduceBool" not in log_txt, "CRITICAL: Lean.ofReduceBool detected in kernel axiom log!"
 
@@ -187,10 +196,10 @@ def main() -> None:
         log_path.write_text(log_txt, encoding="utf-8")
     else:
         log_txt = log_path.read_text(encoding="utf-8")
-    audit_axiom_log(log_txt, expected_count=19)
+    audit_axiom_log(log_txt, expected_count=24)
 
 
 if __name__ == "__main__":
     main()
 
-# APAF Bioinformatics | verify_lean4_kernel.py | Approved | 2026-12-07
+# APAF Bioinformatics | verify_lean4_kernel.py | Approved | 2026-12-10

@@ -9,6 +9,8 @@ Minimal, self-contained, Mathlib-only (`leanprover/lean4:v4.36.0`, Mathlib `v4.3
 - `CollatzSynthesis.unconditional_collatz_natural_density_one`: for every diverging function $f : \mathbb{N} \to \mathbb{R}$ ($f(n) \to +\infty$), the set $\{n \in \mathbb{N} : \mathrm{Col}_{\min}(n) < f(n)\}$ has asymptotic natural density $1$.
 - `CollatzSynthesis.unconditional_syracuse_odd_natural_density_one`: via `CollatzSynthesis.syrOrbitMin_eq_collatzMin`, odd-integer Syracuse orbit minima satisfy $\mathrm{Syr}_{\min}(n) < f(n)$ with relative natural density $1$ on $2\mathbb{N} + 1$.
 - `CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one`: conjunction of both natural-density-`1` theorems.
+- `CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound`: unconditional quantitative polynomial transfer $O_p(\delta^{1 - 1/p})$ across all subcritical $p \in (1, 2)$ in [`SharpCriticalLpTransfer.lean`](lean4/CollatzSynthesis/SharpCriticalLpTransfer.lean).
+- `CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound`: unconditional critical $p = 2$ sub-polynomial dyadic-shell transfer endpoint $C_0 \delta^{1/2} \exp(C_1 \log(2 + \delta^{-1}) / \log(2 + \log(2 + \delta^{-1}))) + \varepsilon$ in [`CriticalL2SubpolyEndpoint.lean`](lean4/CollatzSynthesis/CriticalL2SubpolyEndpoint.lean).
 
 ## How We Arrived at the Proof (Bypassing Full 2D Fine-Scale $\ell^1$ Mixing)
 
@@ -22,12 +24,13 @@ Those falsifications led to upgrading `tao_theorem_1_3_harmonic` directly to nat
 
 ## Proof Architecture
 
-All `66` `.lean` files (`65` library modules from `139` to `753` lines plus `KernelVerification.lean` at `89` lines, see [lean4/MANIFEST.md](lean4/MANIFEST.md)) depend exclusively on Mathlib `v4.36.0`, use only `[propext, Classical.choice, Quot.sound]`, and contain zero `sorryAx`, zero `Lean.ofReduceBool`, and zero `maxHeartbeats` overrides:
+All `75` `.lean` files (`74` library modules from `139` to `785` lines plus `KernelVerification.lean` at `107` lines, see [lean4/MANIFEST.md](lean4/MANIFEST.md)) depend exclusively on Mathlib `v4.36.0`, use only `[propext, Classical.choice, Quot.sound]`, and contain zero `sorryAx`, zero `Lean.ofReduceBool`, and zero `maxHeartbeats` overrides:
 
 1. **Chernoff Local Limit & Exponential Tails:** `CollatzAnalytic.tao_lemma_2_2_tail` and `CollatzAnalytic.tao_lemma_2_2_pointwise`.
-2. **Untwisted & Twisted 3-Adic Renewal Decay:** `CollatzAnalytic.tao_proposition_1_17`, `CollatzAnalytic.tao_twisted_proposition_1_17`, and fine-scale oscillation decay `CollatzAnalytic.syracIterDist_fine_scale_osc_decay`.
+2. **Untwisted & Twisted 3-Adic Renewal Decay:** `CollatzAnalytic.tao_proposition_1_17`, `CollatzAnalytic.tao_twisted_proposition_1_17`, `CollatzAnalytic.tao_twisted_proposition_1_17_double_exp`, and fine-scale oscillation decay `CollatzAnalytic.syracIterDist_fine_scale_osc_decay`.
 3. **First-Passage Stabilisation & Logarithmic Density:** `CollatzSynthesis.syracuse_first_passage_stabilization`, `CollatzSynthesis.tao_almost_bounded_orbits`, and `CollatzSynthesis.tao_theorem_1_3_harmonic`.
-4. **Twisted Multiscale DFT, KL Regularity & Orlicz-Tauberian Natural-Density Closure:** `syracIterDist_kl_regularity`, `unconditional_twisted_liftDiffC_l1_inv_sq_decay`, `unconditional_track_3_1_weighted_dft_collision_bound`, `unconditional_modular_slice_orlicz_bound`, `drift_weight_sum_uniform_bound`, `unconditional_green_uniform_integrability`, and `tao_remark_1_16_unconditional_natural_density_one` (total `19` principal declarations audited in [lean4/KernelVerification.lean](lean4/KernelVerification.lean) and logged in [lean4/AXIOM_AUDIT_LOG.txt](lean4/AXIOM_AUDIT_LOG.txt)).
+4. **Twisted Multiscale DFT, KL Regularity & Orlicz-Tauberian Natural-Density Closure:** `syracIterDist_kl_regularity`, `unconditional_twisted_liftDiffC_l1_inv_sq_decay`, `unconditional_track_3_1_weighted_dft_collision_bound`, `unconditional_modular_slice_orlicz_bound`, `drift_weight_sum_uniform_bound`, `unconditional_green_uniform_integrability`, and `tao_remark_1_16_unconditional_natural_density_one`.
+5. **Quantitative Critical-$L^p$ (`p \in (1, 2)`) & Critical $p = 2$ Sub-Polynomial Endpoint:** `stationary_l2_poly_bound`, `unconditional_critical_lp_full_dyadic_shell_transfer_bound`, `unconditional_critical_lp_asymptotic_shell_density_bound`, and `unconditional_critical_l2_subpoly_asymptotic_shell_density_bound` (total `24` principal declarations audited in [lean4/KernelVerification.lean](lean4/KernelVerification.lean) and logged in [lean4/AXIOM_AUDIT_LOG.txt](lean4/AXIOM_AUDIT_LOG.txt)).
 
 ## Quick Verification
 
@@ -36,7 +39,7 @@ cd lean4 && lake build
 cd .. && python3 simulations/verify_lean4_kernel.py --rebuild
 ```
 
-The kernel verifier [simulations/verify_lean4_kernel.py](simulations/verify_lean4_kernel.py) checks exact disk parity across all `66` `.lean` files, compiles the package, audits `19/19` milestone theorems via `#print axioms`, and rewrites `lean4/AXIOM_AUDIT_LOG.txt`.
+The kernel verifier [simulations/verify_lean4_kernel.py](simulations/verify_lean4_kernel.py) checks exact disk parity across all `75` `.lean` files, compiles the package, audits `24/24` milestone theorems via `#print axioms`, and rewrites `lean4/AXIOM_AUDIT_LOG.txt`.
 
 ## Citation
 
@@ -46,4 +49,4 @@ If you use this formalisation or verification suite, please cite [CITATION.cff](
 
 Licensed under the **Apache License, Version 2.0** ([LICENSE](LICENSE)) (`SPDX-License-Identifier: Apache-2.0`). Any redistribution must retain the attribution notices in [NOTICE](NOTICE) and [CITATION.cff](CITATION.cff).
 
-<!-- APAF Bioinformatics | README.md | Approved | 2026-12-07 -->
+<!-- APAF Bioinformatics | README.md | Approved | 2026-12-10 -->

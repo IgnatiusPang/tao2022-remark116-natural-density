@@ -135,7 +135,7 @@ theorem orliczPsi_subconvex_weighted_sum_le {ι : Type*} (I : Finset ι)
         mul_le_mul_of_nonneg_left hlog_bd (mul_nonneg (hω_nn i hi) (hf_nn i hi))
     _ = ω i * (Real.log Ω * f i + f i * Real.log (1 + f i)) := by ring
 
-private lemma t22OrlBr_mod_three_pow_harmonic_le (K s a N : ℕ) (w : ZMod (3 ^ s)) :
+lemma t22OrlBr_mod_three_pow_harmonic_le (K s a N : ℕ) (w : ZMod (3 ^ s)) :
     (∑ y ∈ (Finset.Icc 1 N).filter (fun y => inHarmonicBin K s a y ∧ (y : ZMod (3 ^ s)) = w),
       (1 / (y : ℝ))) ≤ 3 / (3 : ℝ) ^ s := by
   let Y_set := (Finset.Icc 1 N).filter (fun y => inHarmonicBin K s a y ∧ (y : ZMod (3 ^ s)) = w)
@@ -175,7 +175,7 @@ private lemma t22OrlBr_mod_three_pow_harmonic_le (K s a N : ℕ) (w : ZMod (3 ^ 
     _ = 3 / (3 : ℝ) ^ s := by
         field_simp [show (3 : ℝ) ^ s ≠ 0 by positivity, show (2 : ℝ) ^ (K - a) ≠ 0 by positivity]
 
-private lemma t22OrlBr_syrGreenRN_le_drift_sum {K y : ℕ} (hK : 2000 ≤ K) (hy1 : 1 ≤ y) :
+lemma t22OrlBr_syrGreenRN_le_drift_sum {K y : ℕ} (hK : 2000 ≤ K) (hy1 : 1 ≤ y) :
     let N := 2 ^ (K + 1) - 1
     let A := preExhaustionGoodSeeds K
     let W := preExhaustionWindow K

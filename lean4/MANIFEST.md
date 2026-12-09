@@ -2,7 +2,7 @@
 
 Self-contained Mathlib-only (`leanprover/lean4:v4.36.0`, Mathlib `v4.36.0`) Lean 4 formalisation of the unconditional natural-density-one upgrade of Terence Tao (2022) Remark 1.16 (`tao2019` in [references.md](../references.md)), extracted and modularly pruned from `Tao2022` (`collatz-ccchallenge`).
 
-All `66` `.lean` files (`65` library modules from `139` to `753` lines, plus `KernelVerification.lean` at `89` lines) stay strictly below `800` lines (hard cap `< 1,000` lines) with zero `sorryAx`, zero `Lean.ofReduceBool`, zero cross-file `private` clone stems, zero `maxHeartbeats` overrides, and standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
+All `75` `.lean` files (`74` library modules from `139` to `785` lines, plus `KernelVerification.lean` at `107` lines) stay strictly below `800` lines (hard cap `< 1,000` lines) with zero `sorryAx`, zero `Lean.ofReduceBool`, zero cross-file `private` clone stems, zero `maxHeartbeats` overrides, and standard Lean axioms `[propext, Classical.choice, Quot.sound]`.
 
 ## Audited Milestone Theorems (`KernelVerification.lean`)
 
@@ -25,5 +25,10 @@ All `66` `.lean` files (`65` library modules from `139` to `753` lines, plus `Ke
 17. `CollatzSynthesis.syrOrbitMin_eq_collatzMin` (`CollatzSynthesis/UnconditionalNaturalDensityOne.lean`)
 18. `CollatzSynthesis.unconditional_syracuse_odd_natural_density_one` (`CollatzSynthesis/UnconditionalNaturalDensityOne.lean`)
 19. `CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one` (`CollatzSynthesis/UnconditionalNaturalDensityOne.lean`)
+20. `CollatzAnalytic.tao_twisted_proposition_1_17_double_exp` (`CollatzAnalytic/TwistedProposition117.lean`)
+21. `CollatzSynthesis.Tier3BClosure.stationary_l2_poly_bound` (`CollatzSynthesis/StationaryL2PolyBound.lean`)
+22. `CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_full_dyadic_shell_transfer_bound` (`CollatzSynthesis/SharpCriticalLpTransfer.lean`)
+23. `CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound` (`CollatzSynthesis/SharpCriticalLpTransfer.lean`)
+24. `CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound` (`CollatzSynthesis/CriticalL2SubpolyEndpoint.lean`)
 
-<!-- APAF Bioinformatics | MANIFEST.md | Approved | 2026-12-07 -->
+<!-- APAF Bioinformatics | MANIFEST.md | Approved | 2026-12-10 -->

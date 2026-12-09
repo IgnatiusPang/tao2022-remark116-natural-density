@@ -490,6 +490,160 @@ private lemma t22Drift_oddDyadicShell_cylinder_card {K : ℕ} (hK1 : 1 ≤ K)
   change C_sh.card = 2 ^ (K - 1 - as.sum)
   omega
 
+private lemma preExhaustion_shell_remainder_linear_chernoff (K : ℕ) (hK : 2000 ≤ K) :
+    ((oddDyadicShell (K + 1) \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K ≤
+      (3 / 2 : ℝ) * (K : ℝ) * (18 / 19 : ℝ) ^ (K / 40) := by
+  have hK_not : ¬ K < 2000 := by omega
+  have hK1 : 1 ≤ K := by omega
+  let S := oddDyadicShell (K + 1)
+  let W := preExhaustionWindow K
+  have hS_card : S.card = 2 ^ (K - 1) := by
+    have hc := t22Drift_oddDyadicShell_cylinder_card hK1 [] (by simp) (by simp)
+    simpa [S, syracuseValTuple] using hc
+  let badAt : ℕ → Finset ℕ := fun s => S.filter (fun x => sumSyracuseVal s x ∉ canonicalDriftSlice s)
+  have hsdiff_sub : S \ preExhaustionGoodSeeds K ⊆ W.biUnion badAt := by
+    intro x hx
+    rcases Finset.mem_sdiff.mp hx with ⟨hxS, hx_not⟩
+    simp only [preExhaustionGoodSeeds, hK_not, ↓reduceIte, Finset.mem_filter] at hx_not
+    push Not at hx_not
+    rcases hx_not hxS with ⟨s, hsW, hbad⟩
+    exact Finset.mem_biUnion.mpr ⟨s, hsW, Finset.mem_filter.mpr ⟨hxS, hbad⟩⟩
+  have hbad_s : ∀ s ∈ W, ((badAt s).card : ℝ) ≤
+      (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) := by
+    intro s hsW
+    have hs_mem := hsW
+    simp only [W, preExhaustionWindow, hK_not, ↓reduceIte, Finset.mem_Icc] at hs_mem
+    let F := canonicalDriftSlice s
+    let M := 3 * s + 1
+    let GoodTuples := (boundedTuples M s).filter (fun l => l.sum ∈ F)
+    let goodSeeds := S.filter (fun x => sumSyracuseVal s x ∈ F)
+    have hcomp_card : goodSeeds.card + (badAt s).card = 2 ^ (K - 1) := by
+      have hun : goodSeeds ∪ badAt s = S := by
+        ext x; simp only [goodSeeds, badAt, Finset.mem_union, Finset.mem_filter]
+        exact ⟨fun h => h.elim And.left And.left,
+          fun hx => by by_cases h : sumSyracuseVal s x ∈ F <;> [exact Or.inl ⟨hx, h⟩; exact Or.inr ⟨hx, h⟩]⟩
+      have hdj : Disjoint goodSeeds (badAt s) := by
+        rw [Finset.disjoint_left]; intro x h1 h2
+        exact (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
+      rw [← Finset.card_union_of_disjoint hdj, hun, hS_card]
+    have hgood_sub : GoodTuples.biUnion
+        (fun as => S.filter (fun n => syracuseValTuple s n = as)) ⊆ goodSeeds := by
+      intro x hx
+      rcases Finset.mem_biUnion.mp hx with ⟨as, has_gt, hx_cyl⟩
+      rcases Finset.mem_filter.mp hx_cyl with ⟨hxS, htup⟩
+      refine Finset.mem_filter.mpr ⟨hxS, ?_⟩
+      rw [← syracuseValTuple_sum s x, htup]
+      exact (Finset.mem_filter.mp has_gt).2
+    have hdisj_gt : (GoodTuples : Set (List ℕ)).PairwiseDisjoint
+        (fun as => S.filter (fun n => syracuseValTuple s n = as)) := by
+      intro u _ v _ hne; dsimp only [Function.onFun]; rw [Finset.disjoint_left]
+      intro x hu hv; exact hne ((Finset.mem_filter.mp hu).2.symm.trans (Finset.mem_filter.mp hv).2)
+    have hgood_ge : (2 : ℝ) ^ (K - 1) * (∑ a ∈ F, syrSliceQ s F (boundedJointLaw s M) a) ≤
+        (goodSeeds.card : ℝ) := by
+      have hbi_card : ∑ as ∈ GoodTuples, (S.filter (fun n => syracuseValTuple s n = as)).card ≤
+          goodSeeds.card := by
+        rw [← Finset.card_biUnion hdisj_gt]; exact Finset.card_le_card hgood_sub
+      have hbi_r : (∑ as ∈ GoodTuples, ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ)) ≤
+          (goodSeeds.card : ℝ) := by exact_mod_cast hbi_card
+      refine le_trans ?_ hbi_r
+      have hcyl_r : ∀ as ∈ GoodTuples,
+          (2 : ℝ) ^ (K - 1) * (1 / 2 : ℝ) ^ as.sum =
+            ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ) := by
+        intro as has_gt
+        rcases Finset.mem_filter.mp has_gt with ⟨has_bt, has_F⟩
+        rcases mem_boundedTuples_iff.mp has_bt with ⟨hlen, hbd⟩
+        have has_F' := (Finset.mem_filter.mp has_F).2.2
+        have hsum_K : as.sum ≤ K - 1 := by omega
+        have hcc := t22Drift_oddDyadicShell_cylinder_card hK1 as (fun c hc => (hbd c hc).1) hsum_K
+        rw [hlen] at hcc
+        change _ = ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ)
+        rw [hcc, Nat.cast_pow, Nat.cast_ofNat]
+        have hpow_split : (2 : ℝ) ^ (K - 1) = (2 : ℝ) ^ (K - 1 - as.sum) * (2 : ℝ) ^ as.sum := by
+          rw [← pow_add, Nat.sub_add_cancel hsum_K]
+        rw [hpow_split, mul_assoc, ← mul_pow, show (2 : ℝ) * (1 / 2 : ℝ) = 1 by norm_num,
+          one_pow, mul_one]
+      rw [← Finset.sum_congr rfl hcyl_r, ← Finset.mul_sum]
+      refine le_of_eq ?_
+      congr 1
+      have hgt_part : GoodTuples = F.biUnion (fun a => (boundedTuples M s).filter (fun l => l.sum = a)) := by
+        ext l; simp only [GoodTuples, Finset.mem_filter, Finset.mem_biUnion]
+        exact ⟨fun h => ⟨l.sum, h.2, h.1, rfl⟩, fun ⟨_, ha, hbt, heq⟩ => ⟨hbt, heq ▸ ha⟩⟩
+      have hgt_disj : (F : Set ℕ).PairwiseDisjoint
+          (fun a => (boundedTuples M s).filter (fun l => l.sum = a)) := by
+        intro a₁ _ a₂ _ hne; dsimp only [Function.onFun]; rw [Finset.disjoint_left]
+        intro l h1 h2; exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
+      rw [hgt_part, Finset.sum_biUnion hgt_disj]
+      refine Finset.sum_congr rfl fun a haF => ?_
+      have haM : a ≤ M := (Finset.mem_range.mp (Finset.mem_filter.mp haF).1).le
+      rw [(syrSliceQ_boundedJointLaw s M a haM F).1]
+      have hc : ∀ l ∈ (boundedTuples M s).filter (fun l => l.sum = a),
+          (1 / 2 : ℝ) ^ l.sum = (1 / 2 : ℝ) ^ a := fun l hl => by rw [(Finset.mem_filter.mp hl).2]
+      rw [Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul]
+    have hbad_r : ((badAt s).card : ℝ) = (2 : ℝ) ^ (K - 1) - (goodSeeds.card : ℝ) := by
+      have hcr : (goodSeeds.card : ℝ) + ((badAt s).card : ℝ) = (2 : ℝ) ^ (K - 1) := by
+        exact_mod_cast hcomp_card
+      linarith
+    have htail := canonicalDriftSlice_tail_decay s
+    have hpow_le : (18 / 19 : ℝ) ^ (s / 4) ≤ (18 / 19 : ℝ) ^ (K / 40) :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    rw [hbad_r]
+    calc (2 : ℝ) ^ (K - 1) - (goodSeeds.card : ℝ)
+        ≤ (2 : ℝ) ^ (K - 1) * (1 - ∑ a ∈ F, syrSliceQ s F (boundedJointLaw s M) a) := by
+          nlinarith [hgood_ge]
+      _ ≤ (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (s / 4)) :=
+          mul_le_mul_of_nonneg_left htail (by positivity)
+      _ ≤ (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow_le (by norm_num)) (by positivity)
+  have hW_card_le : (W.card : ℝ) ≤ (K : ℝ) := by
+    have : W.card ≤ K := by
+      simp only [W, preExhaustionWindow, hK_not, ↓reduceIte, Nat.card_Icc]; omega
+    exact_mod_cast this
+  have htot_bad : ((S \ preExhaustionGoodSeeds K).card : ℝ) ≤
+      (K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) := by
+    have h1 : ((S \ preExhaustionGoodSeeds K).card : ℝ) ≤ ∑ s ∈ W, ((badAt s).card : ℝ) := by
+      exact_mod_cast (Finset.card_le_card hsdiff_sub).trans Finset.card_biUnion_le
+    calc ((S \ preExhaustionGoodSeeds K).card : ℝ)
+        ≤ ∑ s ∈ W, ((badAt s).card : ℝ) := h1
+      _ ≤ ∑ _s ∈ W, (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) :=
+          Finset.sum_le_sum hbad_s
+      _ = (W.card : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ (K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) :=
+          mul_le_mul_of_nonneg_right hW_card_le (by positivity)
+  have h2K_split : (2 : ℝ) ^ K = 2 * (2 : ℝ) ^ (K - 1) := by
+    conv_lhs => rw [show K = (K - 1) + 1 by omega, pow_succ]
+    ring
+  have h2Km1_ne : (2 : ℝ) ^ (K - 1) ≠ 0 := by positivity
+  calc ((S \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K
+      ≤ ((K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)))) / (2 : ℝ) ^ K :=
+        div_le_div_of_nonneg_right htot_bad (by positivity)
+    _ = (3 / 2 : ℝ) * (K : ℝ) * (18 / 19 : ℝ) ^ (K / 40) := by
+        rw [h2K_split]; field_simp [h2Km1_ne]
+
+/-- Exponential tail bound `(K^2) / 2^(K / 2000)` on the odd-shell remainder outside
+    `preExhaustionGoodSeeds K` for `2000 ≤ K`. -/
+theorem preExhaustion_shell_remainder_exp_bound (K : ℕ) (hK : 2000 ≤ K) :
+    ((oddDyadicShell (K + 1) \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K ≤
+      (K : ℝ) ^ 2 / (2 : ℝ) ^ (K / 2000) := by
+  have hlin := preExhaustion_shell_remainder_linear_chernoff K hK
+  have h50 : (18 / 19 : ℝ) ^ 50 ≤ 1 / 2 := by norm_num
+  have hq : 50 * (K / 2000) ≤ K / 40 := by omega
+  have hpow_le : (18 / 19 : ℝ) ^ (K / 40) ≤ (1 / 2 : ℝ) ^ (K / 2000) := by
+    calc (18 / 19 : ℝ) ^ (K / 40) ≤ (18 / 19 : ℝ) ^ (50 * (K / 2000)) :=
+          pow_le_pow_of_le_one (by norm_num) (by norm_num) hq
+      _ = ((18 / 19 : ℝ) ^ 50) ^ (K / 2000) := pow_mul _ _ _
+      _ ≤ (1 / 2 : ℝ) ^ (K / 2000) := pow_le_pow_left₀ (by positivity) h50 _
+  have hK_ge2 : (3 / 2 : ℝ) ≤ (K : ℝ) := by
+    have : (2000 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK
+    linarith
+  have hK_pos : (0 : ℝ) < (K : ℝ) := by positivity
+  calc ((oddDyadicShell (K + 1) \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K
+      ≤ (3 / 2 : ℝ) * (K : ℝ) * (18 / 19 : ℝ) ^ (K / 40) := hlin
+    _ ≤ ((K : ℝ) * (K : ℝ)) * (1 / 2 : ℝ) ^ (K / 2000) := by
+        exact mul_le_mul (mul_le_mul_of_nonneg_right hK_ge2 hK_pos.le) hpow_le (by positivity) (by positivity)
+    _ = (K : ℝ) ^ 2 / (2 : ℝ) ^ (K / 2000) := by
+        rw [sq, one_div, inv_pow, div_eq_mul_inv]
+
 /-- Exponential-to-zero decay of the odd-shell remainder outside `preExhaustionGoodSeeds K`. -/
 theorem preExhaustion_shell_remainder_tendsto_zero :
     Filter.Tendsto
@@ -501,134 +655,7 @@ theorem preExhaustion_shell_remainder_tendsto_zero :
       ((oddDyadicShell (K + 1) \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K ≤
         (60 * C_p) * (37 / 38 : ℝ) ^ (K / 40) := by
     intro K hK
-    have hK_not : ¬ K < 2000 := by omega
-    have hK1 : 1 ≤ K := by omega
-    let S := oddDyadicShell (K + 1)
-    let W := preExhaustionWindow K
-    have hS_card : S.card = 2 ^ (K - 1) := by
-      have hc := t22Drift_oddDyadicShell_cylinder_card hK1 [] (by simp) (by simp)
-      simpa [S, syracuseValTuple] using hc
-    let badAt : ℕ → Finset ℕ := fun s => S.filter (fun x => sumSyracuseVal s x ∉ canonicalDriftSlice s)
-    have hsdiff_sub : S \ preExhaustionGoodSeeds K ⊆ W.biUnion badAt := by
-      intro x hx
-      rcases Finset.mem_sdiff.mp hx with ⟨hxS, hx_not⟩
-      simp only [preExhaustionGoodSeeds, hK_not, ↓reduceIte, Finset.mem_filter] at hx_not
-      push Not at hx_not
-      rcases hx_not hxS with ⟨s, hsW, hbad⟩
-      exact Finset.mem_biUnion.mpr ⟨s, hsW, Finset.mem_filter.mpr ⟨hxS, hbad⟩⟩
-    have hbad_s : ∀ s ∈ W, ((badAt s).card : ℝ) ≤
-        (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) := by
-      intro s hsW
-      have hs_mem := hsW
-      simp only [W, preExhaustionWindow, hK_not, ↓reduceIte, Finset.mem_Icc] at hs_mem
-      let F := canonicalDriftSlice s
-      let M := 3 * s + 1
-      let GoodTuples := (boundedTuples M s).filter (fun l => l.sum ∈ F)
-      let goodSeeds := S.filter (fun x => sumSyracuseVal s x ∈ F)
-      have hcomp_card : goodSeeds.card + (badAt s).card = 2 ^ (K - 1) := by
-        have hun : goodSeeds ∪ badAt s = S := by
-          ext x; simp only [goodSeeds, badAt, Finset.mem_union, Finset.mem_filter]
-          exact ⟨fun h => h.elim And.left And.left,
-            fun hx => by by_cases h : sumSyracuseVal s x ∈ F <;> [exact Or.inl ⟨hx, h⟩; exact Or.inr ⟨hx, h⟩]⟩
-        have hdj : Disjoint goodSeeds (badAt s) := by
-          rw [Finset.disjoint_left]; intro x h1 h2
-          exact (Finset.mem_filter.mp h2).2 (Finset.mem_filter.mp h1).2
-        rw [← Finset.card_union_of_disjoint hdj, hun, hS_card]
-      have hgood_sub : GoodTuples.biUnion
-          (fun as => S.filter (fun n => syracuseValTuple s n = as)) ⊆ goodSeeds := by
-        intro x hx
-        rcases Finset.mem_biUnion.mp hx with ⟨as, has_gt, hx_cyl⟩
-        rcases Finset.mem_filter.mp hx_cyl with ⟨hxS, htup⟩
-        refine Finset.mem_filter.mpr ⟨hxS, ?_⟩
-        rw [← syracuseValTuple_sum s x, htup]
-        exact (Finset.mem_filter.mp has_gt).2
-      have hdisj_gt : (GoodTuples : Set (List ℕ)).PairwiseDisjoint
-          (fun as => S.filter (fun n => syracuseValTuple s n = as)) := by
-        intro u _ v _ hne; dsimp only [Function.onFun]; rw [Finset.disjoint_left]
-        intro x hu hv; exact hne ((Finset.mem_filter.mp hu).2.symm.trans (Finset.mem_filter.mp hv).2)
-      have hgood_ge : (2 : ℝ) ^ (K - 1) * (∑ a ∈ F, syrSliceQ s F (boundedJointLaw s M) a) ≤
-          (goodSeeds.card : ℝ) := by
-        have hbi_card : ∑ as ∈ GoodTuples, (S.filter (fun n => syracuseValTuple s n = as)).card ≤
-            goodSeeds.card := by
-          rw [← Finset.card_biUnion hdisj_gt]; exact Finset.card_le_card hgood_sub
-        have hbi_r : (∑ as ∈ GoodTuples, ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ)) ≤
-            (goodSeeds.card : ℝ) := by exact_mod_cast hbi_card
-        refine le_trans ?_ hbi_r
-        have hcyl_r : ∀ as ∈ GoodTuples,
-            (2 : ℝ) ^ (K - 1) * (1 / 2 : ℝ) ^ as.sum =
-              ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ) := by
-          intro as has_gt
-          rcases Finset.mem_filter.mp has_gt with ⟨has_bt, has_F⟩
-          rcases mem_boundedTuples_iff.mp has_bt with ⟨hlen, hbd⟩
-          have has_F' := (Finset.mem_filter.mp has_F).2.2
-          have hsum_K : as.sum ≤ K - 1 := by omega
-          have hcc := t22Drift_oddDyadicShell_cylinder_card hK1 as (fun c hc => (hbd c hc).1) hsum_K
-          rw [hlen] at hcc
-          change _ = ((S.filter (fun n => syracuseValTuple s n = as)).card : ℝ)
-          rw [hcc, Nat.cast_pow, Nat.cast_ofNat]
-          have hpow_split : (2 : ℝ) ^ (K - 1) = (2 : ℝ) ^ (K - 1 - as.sum) * (2 : ℝ) ^ as.sum := by
-            rw [← pow_add, Nat.sub_add_cancel hsum_K]
-          rw [hpow_split, mul_assoc, ← mul_pow, show (2 : ℝ) * (1 / 2 : ℝ) = 1 by norm_num,
-            one_pow, mul_one]
-        rw [← Finset.sum_congr rfl hcyl_r, ← Finset.mul_sum]
-        refine le_of_eq ?_
-        congr 1
-        have hgt_part : GoodTuples = F.biUnion (fun a => (boundedTuples M s).filter (fun l => l.sum = a)) := by
-          ext l; simp only [GoodTuples, Finset.mem_filter, Finset.mem_biUnion]
-          exact ⟨fun h => ⟨l.sum, h.2, h.1, rfl⟩, fun ⟨_, ha, hbt, heq⟩ => ⟨hbt, heq ▸ ha⟩⟩
-        have hgt_disj : (F : Set ℕ).PairwiseDisjoint
-            (fun a => (boundedTuples M s).filter (fun l => l.sum = a)) := by
-          intro a₁ _ a₂ _ hne; dsimp only [Function.onFun]; rw [Finset.disjoint_left]
-          intro l h1 h2; exact hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
-        rw [hgt_part, Finset.sum_biUnion hgt_disj]
-        refine Finset.sum_congr rfl fun a haF => ?_
-        have haM : a ≤ M := (Finset.mem_range.mp (Finset.mem_filter.mp haF).1).le
-        rw [(syrSliceQ_boundedJointLaw s M a haM F).1]
-        have hc : ∀ l ∈ (boundedTuples M s).filter (fun l => l.sum = a),
-            (1 / 2 : ℝ) ^ l.sum = (1 / 2 : ℝ) ^ a := fun l hl => by rw [(Finset.mem_filter.mp hl).2]
-        rw [Finset.sum_congr rfl hc, Finset.sum_const, nsmul_eq_mul]
-      have hbad_r : ((badAt s).card : ℝ) = (2 : ℝ) ^ (K - 1) - (goodSeeds.card : ℝ) := by
-        have hcr : (goodSeeds.card : ℝ) + ((badAt s).card : ℝ) = (2 : ℝ) ^ (K - 1) := by
-          exact_mod_cast hcomp_card
-        linarith
-      have htail := canonicalDriftSlice_tail_decay s
-      have hpow_le : (18 / 19 : ℝ) ^ (s / 4) ≤ (18 / 19 : ℝ) ^ (K / 40) :=
-        pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
-      rw [hbad_r]
-      calc (2 : ℝ) ^ (K - 1) - (goodSeeds.card : ℝ)
-          ≤ (2 : ℝ) ^ (K - 1) * (1 - ∑ a ∈ F, syrSliceQ s F (boundedJointLaw s M) a) := by
-            nlinarith [hgood_ge]
-        _ ≤ (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (s / 4)) :=
-            mul_le_mul_of_nonneg_left htail (by positivity)
-        _ ≤ (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) :=
-            mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hpow_le (by norm_num)) (by positivity)
-    have hW_card_le : (W.card : ℝ) ≤ (K : ℝ) := by
-      have : W.card ≤ K := by
-        simp only [W, preExhaustionWindow, hK_not, ↓reduceIte, Nat.card_Icc]; omega
-      exact_mod_cast this
-    have htot_bad : ((S \ preExhaustionGoodSeeds K).card : ℝ) ≤
-        (K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) := by
-      have h1 : ((S \ preExhaustionGoodSeeds K).card : ℝ) ≤ ∑ s ∈ W, ((badAt s).card : ℝ) := by
-        exact_mod_cast (Finset.card_le_card hsdiff_sub).trans Finset.card_biUnion_le
-      calc ((S \ preExhaustionGoodSeeds K).card : ℝ)
-          ≤ ∑ s ∈ W, ((badAt s).card : ℝ) := h1
-        _ ≤ ∑ _s ∈ W, (2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)) :=
-            Finset.sum_le_sum hbad_s
-        _ = (W.card : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) := by
-            rw [Finset.sum_const, nsmul_eq_mul]
-        _ ≤ (K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40))) :=
-            mul_le_mul_of_nonneg_right hW_card_le (by positivity)
-    have h2K_split : (2 : ℝ) ^ K = 2 * (2 : ℝ) ^ (K - 1) := by
-      conv_lhs => rw [show K = (K - 1) + 1 by omega, pow_succ]
-      ring
-    have hdiv_le : ((S \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K ≤
-        (3 / 2 : ℝ) * (K : ℝ) * (18 / 19 : ℝ) ^ (K / 40) := by
-      have h2Km1_ne : (2 : ℝ) ^ (K - 1) ≠ 0 := by positivity
-      calc ((S \ preExhaustionGoodSeeds K).card : ℝ) / (2 : ℝ) ^ K
-          ≤ ((K : ℝ) * ((2 : ℝ) ^ (K - 1) * (3 * (18 / 19 : ℝ) ^ (K / 40)))) / (2 : ℝ) ^ K :=
-            div_le_div_of_nonneg_right htot_bad (by positivity)
-        _ = (3 / 2 : ℝ) * (K : ℝ) * (18 / 19 : ℝ) ^ (K / 40) := by
-            rw [h2K_split]; field_simp [h2Km1_ne]
+    have hdiv_le := preExhaustion_shell_remainder_linear_chernoff K hK
     refine hdiv_le.trans ?_
     set q := K / 40
     have hK_40 : (K : ℝ) ≤ 40 * ((q + 1 : ℕ) : ℝ) := by

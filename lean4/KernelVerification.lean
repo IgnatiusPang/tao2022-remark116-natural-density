@@ -16,13 +16,15 @@ import CollatzSynthesis.ModularSliceOrliczBound
 import CollatzSynthesis.PreExhaustionDriftWeight
 import CollatzSynthesis.PreExhaustionOrliczBridge
 import CollatzSynthesis.UnconditionalNaturalDensityOne
+import CollatzSynthesis.CriticalL2SubpolyEndpoint
 
 /-!
 # End-to-End Lean 4 Kernel Verification (`tao2022-remark116-natural-density/KernelVerification`)
 
-Explicitly resolves, type-checks, and prints the kernel axiom footprint of the 19 principal
+Explicitly resolves, type-checks, and prints the kernel axiom footprint of the 24 principal
 declarations culminating in the unconditional natural-density-one closure of Tao (2022) Remark 1.16
-(`CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one`).
+(`CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one`) and its quantitative
+critical-`L^p` (`p ∈ (1, 2)`) and critical `p = 2` sub-polynomial endpoints.
 -/
 
 -- Layer 1 & 2: Multi-Dimensional Chernoff & Fourier Decay
@@ -86,4 +88,20 @@ declarations culminating in the unconditional natural-density-one closure of Tao
 #check @CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one
 #print axioms CollatzSynthesis.tao_remark_1_16_unconditional_natural_density_one
 
-/- APAF Bioinformatics | KernelVerification.lean | Approved | 2026-12-07 -/
+-- Quantitative Critical-L^p (p ∈ (1, 2)) & Critical p = 2 Sub-Polynomial Transfer
+#check @CollatzAnalytic.tao_twisted_proposition_1_17_double_exp
+#print axioms CollatzAnalytic.tao_twisted_proposition_1_17_double_exp
+
+#check @CollatzSynthesis.Tier3BClosure.stationary_l2_poly_bound
+#print axioms CollatzSynthesis.Tier3BClosure.stationary_l2_poly_bound
+
+#check @CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_full_dyadic_shell_transfer_bound
+#print axioms CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_full_dyadic_shell_transfer_bound
+
+#check @CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound
+#print axioms CollatzSynthesis.Tier3BClosure.unconditional_critical_lp_asymptotic_shell_density_bound
+
+#check @CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound
+#print axioms CollatzSynthesis.Tier3BClosure.unconditional_critical_l2_subpoly_asymptotic_shell_density_bound
+
+/- APAF Bioinformatics | KernelVerification.lean | Approved | 2026-12-10 -/

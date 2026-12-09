@@ -399,26 +399,23 @@ private theorem twProp_stage_nat_kr_ineq {A K1 R_stage q E_low : ℕ}
         have : 128 * K1 * A ≤ 128 * K1 * (A + 1) + 1 := by nlinarith
         omega
 
-/-- **Uniform Twisted Proposition 1.17 (`tao_twisted_proposition_1_17`):**
-    For every `A : ℕ`, there exists `C_out > 0` independent of `N, m, ξ, θ` such that
-    `‖syracTwistedCharAt θ N m ξ‖ ≤ C_out * (N : ℝ) ^ (-(A : ℝ))` for all `1 ≤ N ≤ m`,
-    all primitive frequencies `¬ 3 ∣ ξ.val`, and all real halving-sum twists `θ : ℝ`. -/
-theorem tao_twisted_proposition_1_17 : AllLevelTwistedFourierDecay := by
-  intro A
-  obtain ⟨K_β, hK_β_le⟩ :=
-    (tendsto_pow_atTop_nhds_zero_of_lt_one whiteBeta_pos_lt_one.1.le
-      whiteBeta_pos_lt_one.2).eventually
-      (Iic_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)) |>.exists_forall_of_atTop
-  set K1 : ℕ := max 1 K_β
-  have hK1_le : whiteBeta ^ K1 ≤ 1 / 2 := hK_β_le K1 (le_max_right _ _)
-  set R_stage : ℕ := 128 * K1 * (A + 1) + 1
-  set P_exp : ℕ := 32 * A + 32
-  set T_req : ℕ := max (100 + kc710) (2 ^ (P_exp + 24 + Nat.ceil c1_710) + 4 * R_stage + 40)
-  set L_cut : ℕ := 2 * (T_req ^ 4 + 2)
-  set N₀ : ℕ := 2 ^ (16 * L_cut + 64)
-  let C_out : ℝ := max 1 ((N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2)
-  refine ⟨C_out, by positivity, ?_⟩
-  intro N m hN1 hNm ξ hξ θ
+/-- Double-exponential quantitative twisted `3`-adic Fourier decay (`C_out(A) ≤ exp(exp(c₀ * A))`). -/
+def DoubleExpTwistedFourierDecay : Prop :=
+  ∃ c₀ : ℝ, 0 < c₀ ∧ ∀ A : ℕ, 1 ≤ A → ∀ N m : ℕ, 1 ≤ N → N ≤ m →
+    ∀ ξ : ZMod (3 ^ N), ¬ 3 ∣ ξ.val → ∀ θ : ℝ,
+      ‖syracTwistedCharAt θ N m ξ‖ ≤
+        Real.exp (Real.exp (c₀ * (A : ℝ))) * (N : ℝ) ^ (-(A : ℝ))
+
+private lemma tao_twisted_proposition_1_17_explicit (K1 A : ℕ) (hK1_le : whiteBeta ^ K1 ≤ 1 / 2) :
+    let R_stage : ℕ := 128 * K1 * (A + 1) + 1
+    let P_exp : ℕ := 32 * A + 32
+    let T_req : ℕ := max (100 + kc710) (2 ^ (P_exp + 24 + Nat.ceil c1_710) + 4 * R_stage + 40)
+    let L_cut : ℕ := 2 * (T_req ^ 4 + 2)
+    let N₀ : ℕ := 2 ^ (16 * L_cut + 64)
+    let C_out : ℝ := max 1 ((N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2)
+    ∀ N m : ℕ, 1 ≤ N → N ≤ m → ∀ ξ : ZMod (3 ^ N), ¬ 3 ∣ ξ.val → ∀ θ : ℝ,
+      ‖syracTwistedCharAt θ N m ξ‖ ≤ C_out * (N : ℝ) ^ (-(A : ℝ)) := by
+  intro R_stage P_exp T_req L_cut N₀ C_out N m hN1 hNm ξ hξ θ
   have hred := syracTwistedCharAt_norm_le_shift θ hNm ξ
   by_cases hN_small : N < N₀
   · have h1 : ‖syracTwistedShiftChar θ N 0 0 N ξ‖ ≤ 1 :=
@@ -573,6 +570,158 @@ theorem tao_twisted_proposition_1_17 : AllLevelTwistedFourierDecay := by
       _ = 2 * (N : ℝ) ^ (-(A : ℝ)) := by ring
       _ ≤ C_out * (N : ℝ) ^ (-(A : ℝ)) :=
           mul_le_mul_of_nonneg_right h2_le_Cout (Real.rpow_nonneg hN_pos.le _)
+
+private lemma twProp_two_pow_two_pow_le_exp_exp (m : ℕ) :
+    (2 : ℝ) ^ (2 ^ m) ≤ Real.exp (Real.exp (m : ℝ)) := by
+  have h2e : (2 : ℝ) ≤ Real.exp 1 := by linarith [Real.add_one_le_exp (1 : ℝ)]
+  have hm_exp : (2 : ℝ) ^ m ≤ Real.exp (m : ℝ) := by
+    calc (2 : ℝ) ^ m ≤ (Real.exp 1) ^ m := pow_le_pow_left₀ (by norm_num) h2e m
+      _ = Real.exp ((m : ℝ) * 1) := (Real.exp_nat_mul 1 m).symm
+      _ = Real.exp (m : ℝ) := by ring_nf
+  calc (2 : ℝ) ^ (2 ^ m) ≤ (Real.exp 1) ^ (2 ^ m) := pow_le_pow_left₀ (by norm_num) h2e _
+    _ = Real.exp (((2 ^ m : ℕ) : ℝ) * 1) := (Real.exp_nat_mul 1 (2 ^ m)).symm
+    _ = Real.exp ((2 : ℝ) ^ m) := by push_cast; ring_nf
+    _ ≤ Real.exp (Real.exp (m : ℝ)) := Real.exp_le_exp.mpr hm_exp
+
+/-- **Uniform Twisted Proposition 1.17 (`tao_twisted_proposition_1_17`):**
+    For every `A : ℕ`, there exists `C_out > 0` independent of `N, m, ξ, θ` such that
+    `‖syracTwistedCharAt θ N m ξ‖ ≤ C_out * (N : ℝ) ^ (-(A : ℝ))` for all `1 ≤ N ≤ m`,
+    all primitive frequencies `¬ 3 ∣ ξ.val`, and all real halving-sum twists `θ : ℝ`. -/
+theorem tao_twisted_proposition_1_17 : AllLevelTwistedFourierDecay := by
+  intro A
+  obtain ⟨K_β, hK_β_le⟩ :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one whiteBeta_pos_lt_one.1.le
+      whiteBeta_pos_lt_one.2).eventually
+      (Iic_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)) |>.exists_forall_of_atTop
+  set K1 : ℕ := max 1 K_β
+  have hK1_le : whiteBeta ^ K1 ≤ 1 / 2 := hK_β_le K1 (le_max_right _ _)
+  exact ⟨_, by positivity, tao_twisted_proposition_1_17_explicit K1 A hK1_le⟩
+
+private lemma twProp_succ_le_two_pow : ∀ n : ℕ, n + 1 ≤ 2 ^ n
+  | 0 => by norm_num
+  | n + 1 => by have := twProp_succ_le_two_pow n; rw [pow_succ]; omega
+
+private lemma twProp_cout_double_exp_bound (A L_cut M D₀ : ℕ)
+    (hA1 : 1 ≤ A) (hL1 : 1 ≤ L_cut) (h16L : 16 * L_cut + 64 ≤ 2 ^ (4 * M + 16))
+    (hM_eq : M = (32 + D₀) * A) :
+    max (1 : ℝ) (((2 ^ (16 * L_cut + 64) : ℕ) : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2) ≤
+      Real.exp (Real.exp (((4 * (32 + D₀) + 20 : ℕ) : ℝ) * (A : ℝ))) := by
+  let N₀ : ℕ := 2 ^ (16 * L_cut + 64)
+  have hexp_all : (16 * L_cut + 64) * A + 2 ≤ 2 ^ ((4 * (32 + D₀) + 1) * A + 19) := by
+    have hA_pow : A + 1 ≤ 2 ^ A := twProp_succ_le_two_pow A
+    have hm1 : (16 * L_cut + 64) * A + 2 ≤ 2 ^ (4 * M + 16) * A + 2 :=
+      Nat.add_le_add_right (Nat.mul_le_mul_right A h16L) 2
+    have h1 : 2 ≤ 2 ^ (4 * M + 16) := Nat.le_self_pow (by omega) 2
+    calc (16 * L_cut + 64) * A + 2 ≤ 2 ^ (4 * M + 16) * A + 2 := hm1
+      _ ≤ 2 ^ (4 * M + 16) * (A + 1) := by nlinarith [h1]
+      _ ≤ 2 ^ (4 * M + 16) * 2 ^ A := Nat.mul_le_mul_left _ hA_pow
+      _ = 2 ^ ((4 * (32 + D₀) + 1) * A + 16) := by
+          rw [← pow_add, hM_eq]; congr 1; ring
+      _ ≤ 2 ^ ((4 * (32 + D₀) + 1) * A + 19) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hN0_eq : (N₀ : ℝ) ^ A = (2 : ℝ) ^ ((16 * L_cut + 64) * A) := by
+    dsimp [N₀]; push_cast; rw [← pow_mul]
+  have h32_le : (2 : ℝ) ^ (32 * A + 1) + 2 ≤ (N₀ : ℝ) ^ A := by
+    rw [hN0_eq]
+    have h1 : 32 * A + 2 ≤ (16 * L_cut + 64) * A := by nlinarith
+    have h21 : (2 : ℝ) ^ (32 * A + 1) + 2 ≤ (2 : ℝ) ^ (32 * A + 2) := by
+      have : (2 : ℝ) ≤ (2 : ℝ) ^ (32 * A + 1) := le_self_pow₀ (by norm_num) (by omega)
+      rw [show 32 * A + 2 = (32 * A + 1) + 1 by omega, pow_succ (2 : ℝ) (32 * A + 1)]; linarith
+    exact h21.trans (pow_le_pow_right₀ (by norm_num : (1 : ℝ) ≤ 2) h1)
+  have hCout_le :
+      max (1 : ℝ) ((N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2) ≤ (2 : ℝ) ^ ((16 * L_cut + 64) * A + 2) := by
+    have hsum_le : (N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2 ≤ (2 : ℝ) ^ ((16 * L_cut + 64) * A + 2) := by
+      have h2_le_4 : (2 : ℝ) * (2 : ℝ) ^ ((16 * L_cut + 64) * A) ≤
+          4 * (2 : ℝ) ^ ((16 * L_cut + 64) * A) :=
+        mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      calc (N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2 ≤ (N₀ : ℝ) ^ A + (N₀ : ℝ) ^ A := by linarith
+        _ = 2 * (2 : ℝ) ^ ((16 * L_cut + 64) * A) := by rw [hN0_eq]; ring
+        _ ≤ 4 * (2 : ℝ) ^ ((16 * L_cut + 64) * A) := h2_le_4
+        _ = (2 : ℝ) ^ ((16 * L_cut + 64) * A + 2) := by
+            rw [pow_add]; norm_num [mul_comm]
+    exact max_le (one_le_pow₀ (by norm_num)) hsum_le
+  calc max (1 : ℝ) ((N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2)
+      ≤ (2 : ℝ) ^ ((16 * L_cut + 64) * A + 2) := hCout_le
+    _ ≤ (2 : ℝ) ^ (2 ^ ((4 * (32 + D₀) + 1) * A + 19)) := pow_le_pow_right₀ (by norm_num) hexp_all
+    _ ≤ Real.exp (Real.exp (((4 * (32 + D₀) + 1) * A + 19 : ℕ) : ℝ)) :=
+        twProp_two_pow_two_pow_le_exp_exp _
+    _ ≤ Real.exp (Real.exp (((4 * (32 + D₀) + 20 : ℕ) : ℝ) * (A : ℝ))) := by
+        apply Real.exp_le_exp.mpr; apply Real.exp_le_exp.mpr
+        have hlin : (4 * (32 + D₀) + 1) * A + 19 ≤ (4 * (32 + D₀) + 20) * A := by nlinarith
+        exact_mod_cast hlin
+
+/-- **Double-Exponential Uniform Twisted Proposition 1.17 (`tao_twisted_proposition_1_17_double_exp`):**
+    Refines `tao_twisted_proposition_1_17` with the explicit prefactor `C_out(A) ≤ exp(exp(c₀ * A))`
+    obtained by fixing `K₁` once outside `A ≥ 1`. -/
+theorem tao_twisted_proposition_1_17_double_exp : DoubleExpTwistedFourierDecay := by
+  obtain ⟨K_β, hK_β_le⟩ :=
+    (tendsto_pow_atTop_nhds_zero_of_lt_one whiteBeta_pos_lt_one.1.le
+      whiteBeta_pos_lt_one.2).eventually
+      (Iic_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2)) |>.exists_forall_of_atTop
+  let K1 : ℕ := max 1 K_β
+  have hK1_le : whiteBeta ^ K1 ≤ 1 / 2 := hK_β_le K1 (le_max_right _ _)
+  let D₀ : ℕ := max (100 + kc710) (max (24 + Nat.ceil c1_710 + 32) (1024 * K1 + 100))
+  let c₀ : ℝ := ((4 * (32 + D₀) + 20 : ℕ) : ℝ)
+  refine ⟨c₀, by dsimp [c₀]; positivity, fun A hA1 N m hN1 hNm ξ hξ θ => ?_⟩
+  let R_stage : ℕ := 128 * K1 * (A + 1) + 1
+  let P_exp : ℕ := 32 * A + 32
+  let T_req : ℕ := max (100 + kc710) (2 ^ (P_exp + 24 + Nat.ceil c1_710) + 4 * R_stage + 40)
+  let L_cut : ℕ := 2 * (T_req ^ 4 + 2)
+  let N₀ : ℕ := 2 ^ (16 * L_cut + 64)
+  let C_out : ℝ := max 1 ((N₀ : ℝ) ^ A + (2 : ℝ) ^ (32 * A + 1) + 2)
+  have h_ex := tao_twisted_proposition_1_17_explicit K1 A hK1_le N m hN1 hNm ξ hξ θ
+  let M : ℕ := (32 + D₀) * A
+  have hD0_kc : 100 + kc710 ≤ D₀ := le_max_left _ _
+  have hD0_p : 24 + Nat.ceil c1_710 + 32 ≤ D₀ := le_trans (le_max_left _ _) (le_max_right _ _)
+  have hD0_K : 1024 * K1 + 100 ≤ D₀ := le_trans (le_max_right _ _) (le_max_right _ _)
+  have hD0_le_M : D₀ ≤ M := by
+    calc D₀ = D₀ * 1 := (Nat.mul_one _).symm
+      _ ≤ D₀ * A := Nat.mul_le_mul_left D₀ hA1
+      _ ≤ (32 + D₀) * A := Nat.mul_le_mul_right A (Nat.le_add_left D₀ 32)
+  have h1_lt : 100 + kc710 ≤ 2 ^ M :=
+    (le_trans hD0_kc hD0_le_M).trans Nat.lt_two_pow_self.le
+  have hP_le : P_exp + 24 + Nat.ceil c1_710 ≤ M := by
+    have : 24 + Nat.ceil c1_710 + 32 ≤ D₀ * A := le_trans hD0_p (Nat.le_mul_of_pos_right D₀ hA1)
+    dsimp [P_exp, M]; rw [add_mul]; omega
+  have hR_le : 4 * R_stage + 40 ≤ 2 ^ M := by
+    have hA_mul : 4 * R_stage + 40 ≤ D₀ * A := by
+      have hA2 : A + 1 ≤ 2 * A := by omega
+      have h1 : 4 * R_stage + 40 = 512 * K1 * (A + 1) + 44 := by dsimp [R_stage]; ring
+      have h2 : 512 * K1 * (A + 1) ≤ 1024 * K1 * A := by
+        calc 512 * K1 * (A + 1) ≤ 512 * K1 * (2 * A) := Nat.mul_le_mul_left _ hA2
+          _ = 1024 * K1 * A := by ring
+      have h3 : 1024 * K1 * A + 44 ≤ (1024 * K1 + 100) * A := by
+        rw [add_mul]; have h44 : 44 ≤ 100 * A := by omega
+        exact Nat.add_le_add_left h44 _
+      exact le_trans (by omega) (le_trans h3 (Nat.mul_le_mul_right A hD0_K))
+    exact (le_trans hA_mul (Nat.le_trans (Nat.mul_le_mul_right A (Nat.le_add_left D₀ 32))
+      Nat.lt_two_pow_self.le))
+  have hT_le : T_req ≤ 2 ^ (M + 2) := by
+    have hsum : 2 ^ (P_exp + 24 + Nat.ceil c1_710) + (4 * R_stage + 40) ≤ 2 ^ M + 2 ^ M :=
+      Nat.add_le_add (Nat.pow_le_pow_right (by decide) hP_le) hR_le
+    have h2m2 : 2 ^ M + 2 ^ M ≤ 2 ^ (M + 2) := by
+      calc 2 ^ M + 2 ^ M = 2 ^ (M + 1) := by rw [pow_succ]; ring
+        _ ≤ 2 ^ (M + 2) := Nat.pow_le_pow_right (by decide) (by omega)
+    exact max_le (h1_lt.trans (Nat.pow_le_pow_right (by decide) (by omega))) (by omega)
+  have hL_le : L_cut ≤ 2 ^ (4 * M + 11) := by
+    have hT4 : T_req ^ 4 ≤ 2 ^ (4 * M + 8) := by
+      calc T_req ^ 4 ≤ (2 ^ (M + 2)) ^ 4 := Nat.pow_le_pow_left hT_le 4
+        _ = 2 ^ (4 * M + 8) := by rw [← pow_mul]; ring_nf
+    calc L_cut = 2 * (T_req ^ 4 + 2) := rfl
+      _ ≤ 2 * (2 ^ (4 * M + 8) + 2 ^ (4 * M + 8)) := by
+          gcongr; exact (by decide : 2 ≤ 2 ^ 8).trans (Nat.pow_le_pow_right (by decide) (by omega))
+      _ = 2 ^ (4 * M + 10) := by rw [pow_succ, pow_succ]; ring
+      _ ≤ 2 ^ (4 * M + 11) := Nat.pow_le_pow_right (by decide) (by omega)
+  have h16L : 16 * L_cut + 64 ≤ 2 ^ (4 * M + 16) := by
+    calc 16 * L_cut + 64 ≤ 2 ^ 4 * 2 ^ (4 * M + 11) + 2 ^ 6 := by
+          have : 16 * L_cut ≤ 16 * 2 ^ (4 * M + 11) := Nat.mul_le_mul_left 16 hL_le
+          omega
+      _ ≤ 2 ^ (4 * M + 15) + 2 ^ (4 * M + 15) := by
+          rw [← pow_add]; refine Nat.add_le_add (Nat.pow_le_pow_right (by decide) (by omega))
+            (Nat.pow_le_pow_right (by decide) (by omega))
+      _ = 2 ^ (4 * M + 16) := by rw [pow_succ]; ring
+  have hCout_ee : C_out ≤ Real.exp (Real.exp (c₀ * (A : ℝ))) :=
+    twProp_cout_double_exp_bound A L_cut M D₀ hA1 (by dsimp [L_cut]; omega) h16L rfl
+  exact h_ex.trans (mul_le_mul_of_nonneg_right hCout_ee (Real.rpow_nonneg (Nat.cast_nonneg N) _))
 
 end
 end CollatzAnalytic
